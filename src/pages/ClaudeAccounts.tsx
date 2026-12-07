@@ -237,10 +237,7 @@ export default function ClaudeAccounts() {
                             <Button
                               size="sm"
                               variant="ghost"
-                              onClick={() => {
-                                setRenewMonths(1)
-                                setRenewFor(a)
-                              }}
+                              onClick={() => setRenewFor(a)}
                             >
                               <RefreshCw size={14} />
                               Продлить
