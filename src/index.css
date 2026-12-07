@@ -1,0 +1,295 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------- Fonts ---------- */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter-Cyrillic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+/* ---------- Design tokens: light ---------- */
+:root {
+  color-scheme: light;
+
+  --canvas: #eef0f5;
+  --tint: #1f6fe8;
+  --tint-contrast: #ffffff;
+  --tint-soft: rgb(31 111 232 / 0.12);
+
+  --panel: rgb(255 255 255 / 0.78);
+  --panel-solid: #ffffff;
+  --panel-border: rgb(16 16 18 / 0.07);
+  --glass: rgb(255 255 255 / 0.62);
+  --glass-border: rgb(255 255 255 / 0.7);
+  --glass-blur: 28px;
+  --sheet: rgb(250 251 253 / 0.92);
+
+  --ink: #101012;
+  --ink-2: rgb(60 60 67 / 0.72);
+  --ink-3: rgb(60 60 67 / 0.52);
+  --ink-4: rgb(60 60 67 / 0.32);
+  --line: rgb(120 120 128 / 0.16);
+  --line-soft: rgb(120 120 128 / 0.08);
+  --fill: rgb(120 120 128 / 0.12);
+  --fill-soft: rgb(120 120 128 / 0.08);
+  --fill-strong: rgb(120 120 128 / 0.2);
+  --overlay: rgb(16 16 18 / 0.36);
+
+  --chip-success: #1f9d46;
+  --chip-success-bg: rgb(52 199 89 / 0.16);
+  --chip-warning: #c4601f;
+  --chip-warning-bg: rgb(240 114 48 / 0.14);
+  --chip-danger: #e0340a;
+  --chip-danger-bg: rgb(255 67 19 / 0.12);
+  --chip-info: #1f6fe8;
+  --chip-info-bg: rgb(31 111 232 / 0.12);
+  --chip-neutral: rgb(60 60 67 / 0.72);
+  --chip-neutral-bg: rgb(120 120 128 / 0.14);
+
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 8px 32px rgb(16 24 40 / 0.07);
+  --shadow-sheet: 0 24px 80px rgb(16 24 40 / 0.22);
+
+  --ambient-1: rgb(75 147 255 / 0.22);
+  --ambient-2: rgb(175 132 196 / 0.18);
+  --ambient-3: rgb(0 199 190 / 0.14);
+  --ambient-4: rgb(255 222 91 / 0.12);
+
+  --radius-panel: 22px;
+  --radius-sheet: 28px;
+  --radius-control: 12px;
+}
+
+/* ---------- Design tokens: dark ---------- */
+.dark {
+  color-scheme: dark;
+
+  --canvas: #08090c;
+  --tint: #4b93ff;
+  --tint-contrast: #ffffff;
+  --tint-soft: rgb(75 147 255 / 0.16);
+
+  --panel: rgb(30 31 36 / 0.74);
+  --panel-solid: #1c1d22;
+  --panel-border: rgb(255 255 255 / 0.07);
+  --glass: rgb(36 37 43 / 0.6);
+  --glass-border: rgb(255 255 255 / 0.08);
+  --glass-blur: 28px;
+  --sheet: rgb(28 29 34 / 0.94);
+
+  --ink: #f5f6fa;
+  --ink-2: rgb(235 235 245 / 0.68);
+  --ink-3: rgb(235 235 245 / 0.46);
+  --ink-4: rgb(235 235 245 / 0.28);
+  --line: rgb(255 255 255 / 0.1);
+  --line-soft: rgb(255 255 255 / 0.06);
+  --fill: rgb(120 120 128 / 0.24);
+  --fill-soft: rgb(120 120 128 / 0.16);
+  --fill-strong: rgb(120 120 128 / 0.36);
+  --overlay: rgb(0 0 0 / 0.56);
+
+  --chip-success: #30d158;
+  --chip-success-bg: rgb(48 209 88 / 0.16);
+  --chip-warning: #ff9f5a;
+  --chip-warning-bg: rgb(214 130 86 / 0.2);
+  --chip-danger: #ff572d;
+  --chip-danger-bg: rgb(255 87 45 / 0.16);
+  --chip-info: #5696ff;
+  --chip-info-bg: rgb(86 150 255 / 0.16);
+  --chip-neutral: rgb(235 235 245 / 0.68);
+  --chip-neutral-bg: rgb(120 120 128 / 0.24);
+
+  --shadow-panel: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 40px rgb(0 0 0 / 0.4);
+  --shadow-sheet: 0 28px 90px rgb(0 0 0 / 0.65);
+
+  --ambient-1: rgb(75 147 255 / 0.2);
+  --ambient-2: rgb(94 92 230 / 0.16);
+  --ambient-3: rgb(0 199 190 / 0.1);
+  --ambient-4: rgb(255 45 85 / 0.08);
+}
+
+/* ---------- Tailwind theme mapping ---------- */
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-tint: var(--tint);
+  --color-tint-soft: var(--tint-soft);
+  --color-tint-contrast: var(--tint-contrast);
+  --color-panel: var(--panel);
+  --color-panel-solid: var(--panel-solid);
+  --color-glass: var(--glass);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-fill: var(--fill);
+  --color-fill-soft: var(--fill-soft);
+  --color-fill-strong: var(--fill-strong);
+  --color-success: var(--chip-success);
+  --color-warning: var(--chip-warning);
+  --color-danger: var(--chip-danger);
+
+  --radius-panel: 22px;
+  --radius-sheet: 28px;
+  --radius-control: 12px;
+
+  --shadow-panel: var(--shadow-panel);
+  --shadow-sheet: var(--shadow-sheet);
+}
+
+/* ---------- Base ---------- */
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--canvas);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  position: relative;
+}
+
+/* Ambient background: four radial gradients */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 40rem at 8% -8%, var(--ambient-1), transparent 60%),
+    radial-gradient(48rem 36rem at 96% 6%, var(--ambient-2), transparent 62%),
+    radial-gradient(52rem 38rem at 78% 108%, var(--ambient-3), transparent 60%),
+    radial-gradient(40rem 30rem at -6% 96%, var(--ambient-4), transparent 62%);
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+button {
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--tint-soft);
+}
+
+:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Component utilities ---------- */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.4);
+}
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---------- Cards list rows ---------- */
+.card-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  transition: background 0.15s;
+}
+.card-row:last-child {
+  border-bottom: 0;
+}
+.card-row:hover {
+  background: var(--fill-soft);
+}
