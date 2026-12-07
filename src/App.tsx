@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import { AppShell } from '@/components/shell/AppShell'
 import { ToastProvider } from '@/components/ui'
@@ -16,16 +15,10 @@ import Overview from '@/pages/Overview'
 import Support from '@/pages/Support'
 import Transactions from '@/pages/Transactions'
 
-/** Gate for authenticated routes. The demo auto-creates a session when missing. */
+/** Gate for authenticated routes. Unauthenticated users go to PIN login. */
 function Protected() {
   const session = useDemoStore((s) => s.session)
-  const ensureSession = useDemoStore((s) => s.ensureSession)
-
-  useEffect(() => {
-    if (!session) ensureSession()
-  }, [session, ensureSession])
-
-  if (!session) return null
+  if (!session) return <Navigate to="/login" replace />
   return <Outlet />
 }
 

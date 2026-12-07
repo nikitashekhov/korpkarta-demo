@@ -18,7 +18,8 @@ import type {
 
 export const DEMO_STORAGE_KEY = 'korpkarta-business.demo.v2'
 const CLAUDE_ISSUE_MS = 2200
-export const SESSION_STORAGE_KEY = 'korpkarta-business.session'
+/** Bumped when PIN gate was added so old auto-sessions are cleared. */
+export const SESSION_STORAGE_KEY = 'korpkarta-business.session.v2'
 
 /** Demo invoices are "paid" automatically after this delay. */
 export const INVOICE_AUTO_CREDIT_MS = 5000
@@ -228,7 +229,8 @@ export const useDemoStore = create<DemoStore>()(
         /* ------------------------------ misc ------------------------------- */
         resetDemo: () => {
           const fresh = createSeedState()
-          set({ ...fresh })
+          writeSession(null)
+          set({ ...fresh, session: null, currentUserId: DEMO_OWNER_ID })
         },
         nextSeq: take,
 

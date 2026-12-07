@@ -1,9 +1,11 @@
 import { FlaskConical } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { Button, useToast } from '@/components/ui'
 import { useDemoStore } from '@/store/demoStore'
 
 export function DemoBanner() {
   const resetDemo = useDemoStore((s) => s.resetDemo)
+  const navigate = useNavigate()
   const toast = useToast()
 
   return (
@@ -18,6 +20,7 @@ export function DemoBanner() {
         onClick={() => {
           resetDemo()
           toast.success('Демо сброшено')
+          navigate('/login', { replace: true })
         }}
       >
         Сбросить демо

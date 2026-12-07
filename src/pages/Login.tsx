@@ -1,67 +1,75 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { AuthLayout } from '@/components/shell/AuthLayout'
 import { Button, Field, useToast } from '@/components/ui'
 import { useDemoStore } from '@/store/demoStore'
 
+/** Demo cabinet unlock code. */
+export const DEMO_PIN = '4321'
+
 export default function Login() {
   const login = useDemoStore((s) => s.login)
+  const session = useDemoStore((s) => s.session)
   const navigate = useNavigate()
   const toast = useToast()
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
+  const [pin, setPin] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const submitting = useRef(false)
 
-  const submit = (e: FormEvent) => {
-    e.preventDefault()
-    const trimmed = email.trim().toLowerCase()
-    const next: typeof errors = {}
-    if (trimmed && !/^\S+@\S+\.\S+$/.test(trimmed)) next.email = 'Введите корректный email'
-    setErrors(next)
-    if (next.email) return
+  if (session) return <Navigate to="/" replace />
 
-    // Demo: any password works. A known member email logs in as that member,
-    // anything else (including empty fields) logs in as the owner.
-    const member = useDemoStore
-      .getState()
-      .members.find((m) => m.email.toLowerCase() === trimmed && m.status !== 'disabled')
-    login(member?.id)
+  const tryUnlock = (value: string) => {
+    if (value.length !== 4 || submitting.current) return
+    if (value !== DEMO_PIN) {
+      setError('Неверный PIN')
+      setPin('')
+      return
+    }
+    submitting.current = true
+    setError(null)
+    login()
     toast.success('Добро пожаловать!')
     navigate('/')
   }
 
+  const onChange = (raw: string) => {
+    const next = raw.replace(/\D/g, '').slice(0, 4)
+    setPin(next)
+    setError(null)
+    if (next.length === 4) tryUnlock(next)
+  }
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault()
+    if (pin.length < 4) {
+      setError('Введите 4 цифры')
+      return
+    }
+    tryUnlock(pin)
+  }
+
   return (
-    <AuthLayout title="Вход">
+    <AuthLayout title="Вход" brand={false}>
       <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
         <Field
-          label="Email"
-          type="email"
-          autoComplete="email"
-          placeholder="name@company.ru"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          error={errors.email}
-          autoFocus
-        />
-        <Field
-          label="Пароль"
+          label="PIN-код"
           type="password"
-          autoComplete="current-password"
-          placeholder="Пароль"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          error={errors.password}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]*"
+          maxLength={4}
+          placeholder="••••"
+          value={pin}
+          onChange={(e) => onChange(e.target.value)}
+          error={error}
+          autoFocus
+          className="[&_input]:tracking-[0.4em] [&_input]:text-center"
         />
-        <Button type="submit" block className="mt-2">
+        <Button type="submit" block className="mt-2" disabled={pin.length < 4}>
           Войти
         </Button>
-        <Link to="/forgot" className="text-center text-sm text-tint hover:underline">
-          Забыли пароль?
-        </Link>
-        <p className="text-center text-xs text-ink-3">
-          Демо-кабинет: подойдет любой пароль. Без email вы войдете как владелец.
-        </p>
+        <p className="text-center text-xs text-ink-3">Демо-кабинет: введите PIN из 4 цифр</p>
       </form>
     </AuthLayout>
   )
