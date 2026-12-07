@@ -1,11 +1,13 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
-import { createSeedState, DEMO_OWNER_ID } from '@/data/seed'
+import { findClaudeSku, renewSkuFor, type ClaudeMonths } from '@/data/claudeCatalog'
+import { createSeedClaudeAccounts, createSeedState, DEMO_OWNER_ID } from '@/data/seed'
 import { transliterateRuToLat } from '@/lib/format'
 import type {
   ActionResult,
   Card,
   CardDesign,
+  ClaudeAccount,
   DemoState,
   Invoice,
   Member,
@@ -14,7 +16,8 @@ import type {
   Transaction,
 } from '@/types'
 
-export const DEMO_STORAGE_KEY = 'korpkarta-business.demo.v1'
+export const DEMO_STORAGE_KEY = 'korpkarta-business.demo.v2'
+const CLAUDE_ISSUE_MS = 2200
 export const SESSION_STORAGE_KEY = 'korpkarta-business.session'
 
 /** Demo invoices are "paid" automatically after this delay. */
@@ -120,6 +123,17 @@ export interface DemoActions {
   creditInvoice: (id: string) => void
 
   addSupportMessage: (text: string) => void
+
+  /** Order a new Claude account (kind:new). Deducts wholesale from freeUsd. */
+  orderClaudeAccount: (
+    sku: string,
+    memberId?: string | null,
+  ) => ActionResult & { account?: ClaudeAccount }
+  /** Renew an issued/expired Claude account with a renew-* SKU. */
+  renewClaudeAccount: (
+    accountId: string,
+    months: ClaudeMonths,
+  ) => ActionResult & { account?: ClaudeAccount }
 }
 
 export type DemoStore = DemoState & DemoActions
@@ -130,7 +144,7 @@ const round2 = (n: number) => Math.round(n * 100) / 100
 
 const SUPPORT_REPLIES = [
   'Спасибо за сообщение! Это демо-кабинет, поэтому ответ автоматический. В боевом кабинете вам ответит оператор в течение нескольких минут.',
-  'Приняли ваш вопрос. В демо мы не обрабатываем обращения, но в реальном кабинете поддержка отвечает ежедневно с 9:00 до 21:00 по Москве.',
+  'В демо мы не обрабатываем обращения, но в реальном кабинете поддержка отвечает ежедневно с 9:00 до 21:00 по Москве. Обратитесь к вашему менеджеру для подключения.',
 ]
 
 /* --------------------------------- store ------------------------------------ */
@@ -547,11 +561,124 @@ export const useDemoStore = create<DemoStore>()(
             }))
           }, SUPPORT_REPLY_MS)
         },
+
+        /* --------------------------- claude accounts ----------------------- */
+        orderClaudeAccount: (sku, memberId = null) => {
+          const item = findClaudeSku(sku)
+          if (!item || item.kind !== 'new') return fail('Позиция каталога не найдена')
+          if (get().freeUsd < item.price_usdt) {
+            return fail('Недостаточно средств на балансе компании')
+          }
+          const n = take()
+          const orderId = 200 + n
+          const nowIso = new Date().toISOString()
+          const codeAlphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+          let code = ''
+          let x = n * 11003 + 17
+          for (let i = 0; i < 8; i++) {
+            code += codeAlphabet[x % codeAlphabet.length]
+            x = Math.floor(x / codeAlphabet.length) + (i + 3) * 53
+            if (i === 3) code += '-'
+          }
+          const account: ClaudeAccount = {
+            id: `claude-${n}`,
+            code,
+            ref: `${orderId}-1`,
+            plan: item.plan,
+            status: 'pending',
+            sku: item.sku,
+            kind: 'new',
+            months: item.months,
+            title: item.title,
+            priceUsdt: item.price_usdt,
+            supplierOrderId: orderId,
+            supplierStatus: 'processing',
+            memberId: memberId || null,
+            expiresAt: null,
+            createdAt: nowIso,
+            updatedAt: nowIso,
+          }
+          const tx = makeTx({
+            type: 'purchase',
+            amount: -item.price_usdt,
+            title: `Заказ Claude: ${item.title}`,
+            memberId: get().currentUserId,
+          })
+          set((s) => ({
+            freeUsd: round2(s.freeUsd - item.price_usdt),
+            claudeAccounts: [account, ...(s.claudeAccounts ?? [])],
+            transactions: [tx, ...s.transactions],
+          }))
+          setTimeout(() => {
+            const expires = new Date()
+            expires.setMonth(expires.getMonth() + item.months)
+            set((s) => ({
+              claudeAccounts: (s.claudeAccounts ?? []).map((a) =>
+                a.id === account.id
+                  ? {
+                      ...a,
+                      status: 'issued',
+                      supplierStatus: 'issued',
+                      expiresAt: expires.toISOString(),
+                      updatedAt: new Date().toISOString(),
+                      login: `${code.toLowerCase().replace('-', '')}@virtualcards.store`,
+                      password: `Demo-${item.plan}-${n}`,
+                      proxy: `res.proxy.demo:${10000 + (n % 9000)}:user:pass`,
+                    }
+                  : a,
+              ),
+            }))
+          }, CLAUDE_ISSUE_MS)
+          return { ok: true, account }
+        },
+
+        renewClaudeAccount: (accountId, months) => {
+          const acc = (get().claudeAccounts ?? []).find((a) => a.id === accountId)
+          if (!acc) return fail('Аккаунт не найден')
+          if (acc.status === 'banned' || acc.status === 'cancelled' || acc.status === 'pending') {
+            return fail('Этот аккаунт нельзя продлить')
+          }
+          const sku = renewSkuFor(acc.plan, months)
+          const item = findClaudeSku(sku)
+          if (!item) return fail('Позиция продления не найдена')
+          if (get().freeUsd < item.price_usdt) {
+            return fail('Недостаточно средств на балансе компании')
+          }
+          const tx = makeTx({
+            type: 'purchase',
+            amount: -item.price_usdt,
+            title: `Продление Claude: ${item.title} · ${acc.code}`,
+            memberId: get().currentUserId,
+          })
+          const base = acc.expiresAt ? new Date(acc.expiresAt) : new Date()
+          if (base.getTime() < Date.now()) base.setTime(Date.now())
+          base.setMonth(base.getMonth() + months)
+          const updated: ClaudeAccount = {
+            ...acc,
+            sku: item.sku,
+            kind: 'renew',
+            months: item.months,
+            title: item.title,
+            priceUsdt: item.price_usdt,
+            supplierStatus: 'issued',
+            status: 'issued',
+            expiresAt: base.toISOString(),
+            updatedAt: new Date().toISOString(),
+          }
+          set((s) => ({
+            freeUsd: round2(s.freeUsd - item.price_usdt),
+            claudeAccounts: (s.claudeAccounts ?? []).map((a) =>
+              a.id === accountId ? updated : a,
+            ),
+            transactions: [tx, ...s.transactions],
+          }))
+          return { ok: true, account: updated }
+        },
       }
     },
     {
       name: DEMO_STORAGE_KEY,
-      version: 1,
+      version: 2,
       partialize: (s): DemoState => ({
         version: s.version,
         company: s.company,
@@ -564,11 +691,14 @@ export const useDemoStore = create<DemoStore>()(
         invoices: s.invoices,
         recurring: s.recurring,
         support: s.support,
+        claudeAccounts: s.claudeAccounts ?? [],
         seq: s.seq,
       }),
       onRehydrateStorage: () => (state) => {
-        // Resume auto-credit for invoices left pending across page reloads.
         if (!state) return
+        if (!state.claudeAccounts?.length) {
+          state.claudeAccounts = createSeedClaudeAccounts(Date.now())
+        }
         state.invoices
           .filter((i) => i.status === 'pending')
           .forEach((i) => {

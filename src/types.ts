@@ -120,6 +120,34 @@ export interface SupportMessage {
   createdAt: string
 }
 
+export type ClaudeAccountStatus = 'pending' | 'issued' | 'banned' | 'cancelled'
+export type ClaudeSupplierStatus = 'new' | 'processing' | 'issued' | 'error'
+
+/** Issued / in-progress Claude account for the company (payment_info.claude_accounts). */
+export interface ClaudeAccount {
+  id: string
+  code: string
+  ref: string
+  plan: 'pro' | 'max5'
+  status: ClaudeAccountStatus
+  sku: string
+  kind: 'new' | 'renew'
+  months: 1 | 3 | 6 | 12
+  title: string
+  priceUsdt: number
+  supplierOrderId: number | null
+  supplierStatus: ClaudeSupplierStatus
+  /** Member this account is assigned to (optional in demo). */
+  memberId: string | null
+  expiresAt: string | null
+  createdAt: string
+  updatedAt: string
+  /** Demo credentials shown after issue. */
+  login?: string
+  password?: string
+  proxy?: string
+}
+
 export interface CompanyInfo {
   name: string
   inn: string
@@ -139,6 +167,7 @@ export interface DemoState {
   invoices: Invoice[]
   recurring: Recurring[]
   support: SupportMessage[]
+  claudeAccounts: ClaudeAccount[]
   seq: number
 }
 

@@ -1,5 +1,6 @@
 import type {
   Card,
+  ClaudeAccount,
   DemoState,
   Invoice,
   Member,
@@ -103,9 +104,9 @@ export function createSeedMembers(now: number): Member[] {
       id: DEMO_OWNER_ID,
       job: 'Финансовый директор',
       department: 'Финансы',
-      name: 'Мария Соколова',
-      latinName: 'Mariia Sokolova',
-      email: 'm.sokolova@demo.com',
+      name: 'Елена Морозова',
+      latinName: 'Elena Morozova',
+      email: 'e.morozova@demo.com',
       phone: '+7 900 000-00-01',
       role: 'owner',
       status: 'active',
@@ -118,9 +119,9 @@ export function createSeedMembers(now: number): Member[] {
       id: 'demo-anna',
       job: 'Руководитель маркетинга',
       department: 'Маркетинг',
-      name: 'Анна Ковалева',
-      latinName: 'Anna Kovaleva',
-      email: 'a.kovaleva@demo.com',
+      name: 'Ольга Новикова',
+      latinName: 'Olga Novikova',
+      email: 'o.novikova@demo.com',
       phone: '+7 900 000-00-02',
       role: 'employee',
       status: 'active',
@@ -133,9 +134,9 @@ export function createSeedMembers(now: number): Member[] {
       id: 'demo-dmitry',
       job: 'Технический директор',
       department: 'Разработка',
-      name: 'Дмитрий Орлов',
-      latinName: 'Dmitry Orlov',
-      email: 'd.orlov@demo.com',
+      name: 'Алексей Смирнов',
+      latinName: 'Aleksei Smirnov',
+      email: 'a.smirnov@demo.com',
       phone: '+7 900 000-00-03',
       role: 'employee',
       status: 'active',
@@ -148,9 +149,9 @@ export function createSeedMembers(now: number): Member[] {
       id: 'demo-igor',
       job: 'Офис-менеджер',
       department: 'Администрация',
-      name: 'Игорь Белов',
-      latinName: 'Igor Belov',
-      email: 'i.belov@demo.com',
+      name: 'Павел Кузнецов',
+      latinName: 'Pavel Kuznetsov',
+      email: 'p.kuznetsov@demo.com',
       phone: '+7 900 000-00-04',
       role: 'admin',
       status: 'active',
@@ -272,6 +273,66 @@ export function createSeedSupport(_now: number): SupportMessage[] {
   return []
 }
 
+function makeCode(n: number): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  let out = ''
+  let x = n * 7919 + 42
+  for (let i = 0; i < 8; i++) {
+    out += alphabet[x % alphabet.length]
+    x = Math.floor(x / alphabet.length) + (i + 1) * 97
+    if (i === 3) out += '-'
+  }
+  return out
+}
+
+export function createSeedClaudeAccounts(now: number): ClaudeAccount[] {
+  const expires = (days: number) => new Date(now + days * MS_DAY).toISOString()
+  return [
+    {
+      id: 'demo-claude-1',
+      code: 'K7QM-4XPT',
+      ref: '132-1',
+      plan: 'max5',
+      status: 'issued',
+      sku: 'max5-1m',
+      kind: 'new',
+      months: 1,
+      title: 'Claude Max 5×',
+      priceUsdt: 399,
+      supplierOrderId: 132,
+      supplierStatus: 'issued',
+      memberId: 'demo-dmitry',
+      expiresAt: expires(17),
+      createdAt: ago(now, 14),
+      updatedAt: ago(now, 13),
+      login: 'demo.max5@virtualcards.store',
+      password: 'Demo-Max5-Access',
+      proxy: 'res.proxy.demo:10001:user:pass',
+    },
+    {
+      id: 'demo-claude-2',
+      code: makeCode(201),
+      ref: '140-1',
+      plan: 'pro',
+      status: 'issued',
+      sku: 'pro-1m',
+      kind: 'new',
+      months: 1,
+      title: 'Claude Pro',
+      priceUsdt: 299,
+      supplierOrderId: 140,
+      supplierStatus: 'issued',
+      memberId: 'demo-anna',
+      expiresAt: expires(68),
+      createdAt: ago(now, 22),
+      updatedAt: ago(now, 21),
+      login: 'demo.pro@virtualcards.store',
+      password: 'Demo-Pro-Access',
+      proxy: 'res.proxy.demo:10002:user:pass',
+    },
+  ]
+}
+
 /** Builds a fresh demo state relative to the current moment. */
 export function createSeedState(nowDate: Date = new Date()): DemoState {
   const now = nowDate.getTime()
@@ -292,6 +353,7 @@ export function createSeedState(nowDate: Date = new Date()): DemoState {
     invoices: createSeedInvoices(now),
     recurring: createSeedRecurring(now),
     support: createSeedSupport(now),
+    claudeAccounts: createSeedClaudeAccounts(now),
     seq: 100,
   }
 }

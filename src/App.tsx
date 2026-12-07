@@ -6,6 +6,7 @@ import { useDemoStore } from '@/store/demoStore'
 import Accept from '@/pages/Accept'
 import Account from '@/pages/Account'
 import Cards from '@/pages/Cards'
+import ClaudeAccounts from '@/pages/ClaudeAccounts'
 import Codes from '@/pages/Codes'
 import Employees from '@/pages/Employees'
 import Faq from '@/pages/Faq'
@@ -42,6 +43,7 @@ export default function App() {
               <Route index element={<Overview />} />
               <Route path="/employees" element={<Employees />} />
               <Route path="/cards" element={<Cards />} />
+              <Route path="/claude" element={<ClaudeAccounts />} />
               <Route path="/transactions" element={<Transactions />} />
               <Route path="/account" element={<Account />} />
               <Route path="/codes" element={<Codes />} />

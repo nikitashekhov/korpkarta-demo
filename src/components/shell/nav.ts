@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  Bot,
   CircleHelp,
   CreditCard,
   KeyRound,
@@ -21,6 +22,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Обзор', icon: LayoutGrid, end: true },
   { to: '/employees', label: 'Сотрудники', icon: Users },
   { to: '/cards', label: 'Карты', icon: CreditCard },
+  { to: '/claude', label: 'Claude', icon: Bot },
   { to: '/transactions', label: 'Транзакции', icon: ArrowLeftRight },
   { to: '/account', label: 'Счет', icon: Wallet },
   { to: '/codes', label: 'Коды', icon: KeyRound },

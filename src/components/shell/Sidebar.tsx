@@ -58,8 +58,6 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           <span className="flex-1">Темная тема</span>
           <Switch checked={dark} onChange={toggle} label="Темная тема" />
         </div>
-
-        <p className="px-3 pb-1 text-[12px] text-[var(--ink-3)]">сборка local</p>
       </div>
     </aside>
   )
