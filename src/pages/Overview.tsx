@@ -1,9 +1,8 @@
 import { ArrowRight, CreditCard, FileText, Receipt, Users } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import type { ComponentType, ReactNode } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { BusinessCardFace } from '@/components/BusinessCardFace'
-import { IntroTour, tourSeenKey } from '@/components/overview/IntroTour'
 import { SubscriptionsSection } from '@/components/overview/SubscriptionsSection'
 import { PageTitle } from '@/components/shell/PageTitle'
 import { Button, Money } from '@/components/ui'
@@ -67,7 +66,6 @@ function StatLink({
 
 export default function Overview() {
   const navigate = useNavigate()
-  const [searchParams, setSearchParams] = useSearchParams()
 
   const company = useDemoStore((s) => s.company)
   const fx = useDemoStore((s) => s.fx)
@@ -75,7 +73,6 @@ export default function Overview() {
   const cards = useDemoStore((s) => s.cards)
   const members = useDemoStore((s) => s.members)
   const invoices = useDemoStore((s) => s.invoices)
-  const currentUserId = useDemoStore((s) => s.currentUserId)
 
   const slice = useMemo(() => ({ cards, freeUsd }), [cards, freeUsd])
   const total = selectTotalBalance(slice)
@@ -88,34 +85,6 @@ export default function Overview() {
 
   const pendingInvites = members.filter((m) => m.status === 'invited').length
   const pendingInvoices = invoices.filter((i) => i.status === 'pending').length
-
-  /* ------------------------------ intro tour ------------------------------ */
-  const seenKey = tourSeenKey(currentUserId)
-  const [tourOpen, setTourOpen] = useState(false)
-  useEffect(() => {
-    let seen = false
-    try {
-      seen = localStorage.getItem(seenKey) === '1'
-    } catch {
-      /* ignore */
-    }
-    if (searchParams.get('tour') === '1' || !seen) setTourOpen(true)
-    // Decide once on mount.
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const closeTour = () => {
-    setTourOpen(false)
-    try {
-      localStorage.setItem(seenKey, '1')
-    } catch {
-      /* ignore */
-    }
-    if (searchParams.has('tour')) {
-      const next = new URLSearchParams(searchParams)
-      next.delete('tour')
-      setSearchParams(next, { replace: true })
-    }
-  }
 
   return (
     <>
@@ -257,8 +226,6 @@ export default function Overview() {
       </section>
 
       <SubscriptionsSection />
-
-      {tourOpen && <IntroTour onClose={closeTour} />}
     </>
   )
 }
